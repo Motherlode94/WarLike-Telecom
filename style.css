@@ -1,1 +1,94 @@
-:root{color-scheme:dark;--bg:#101a17;--panel:#1c2d24;--border:#365444;--text:#e4f1e8;--accent:#68c697}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px system-ui}header{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}header strong{letter-spacing:.08em}a{color:var(--accent)}main{max-width:1100px;margin:auto;padding:24px}section{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:22px;margin:14px 0}h1,h2{margin:0 0 14px}input,button,select,textarea{font:inherit;background:#294537;color:var(--text);border:1px solid #52765f;padding:12px;border-radius:8px}input,textarea{width:100%}button{cursor:pointer}button:disabled{opacity:.45;cursor:default}label{display:grid;gap:5px;margin:12px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}.muted{color:#adccba}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:10px;border-bottom:1px solid var(--border)}[hidden]{display:none!important}#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}#pad button{font-size:20px;min-height:50px}nav{display:flex;flex-wrap:wrap;gap:10px}nav button[aria-pressed=true]{border-color:var(--accent)}li{padding:8px;overflow-wrap:anywhere}
+:root{
+  color-scheme:dark;
+  --bg:#101a17;--panel:#1c2d24;--raised:#294537;--border:#365444;--border-strong:#52765f;
+  --text:#e4f1e8;--muted:#adccba;--accent:#68c697;--accent-text:#0d1a14;--danger:#e2776b;
+  --nav-height:64px;
+}
+*{box-sizing:border-box}
+html{background:#0a110f}
+body{margin:0;background:#0a110f;color:var(--text);font:15px/1.45 system-ui,sans-serif}
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* Coque « téléphone » : pleine largeur sur mobile, colonne centrée sur grand écran. */
+.phone{max-width:520px;min-height:100dvh;margin:0 auto;background:var(--bg);display:flex;flex-direction:column;border-inline:1px solid var(--border)}
+header{position:sticky;top:0;z-index:5;padding:14px 18px;padding-top:max(14px,env(safe-area-inset-top));background:var(--bg);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px}
+header strong{letter-spacing:.08em}
+#identity{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+main{flex:1;padding:14px 14px calc(var(--nav-height) + 24px + env(safe-area-inset-bottom))}
+section{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px;margin:0 0 14px}
+h1,h2{margin:0 0 12px;font-size:20px}
+h3{margin:22px 0 8px;font-size:15px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+p{margin:8px 0}
+.muted,.hint{color:var(--muted);font-size:14px}
+
+input,button,select,textarea{font:inherit;background:var(--raised);color:var(--text);border:1px solid var(--border-strong);padding:12px;border-radius:10px}
+input,textarea{width:100%}
+input[type=checkbox]{width:auto;padding:0;margin:0}
+textarea{resize:vertical;min-height:48px}
+button{cursor:pointer;min-height:44px}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-text);font-weight:650}
+button.danger{background:transparent;border-color:var(--danger);color:var(--danger)}
+label{display:grid;gap:5px;margin:12px 0}
+label.check{display:flex;align-items:center;gap:10px}
+form{margin:0}
+details{margin:10px 0}
+summary{cursor:pointer;padding:8px 0;color:var(--accent)}
+
+/* Clavier */
+#number{font-size:22px;text-align:center;letter-spacing:.04em}
+#pad{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:320px;margin:14px auto}
+#pad button{font-size:22px;min-height:58px;border-radius:16px}
+.dial-actions{display:grid;grid-template-columns:1fr 1fr 2fr;gap:10px;max-width:320px;margin:0 auto 10px}
+.dial-actions button{min-height:54px;font-size:17px}
+#dialStatus{min-height:1.4em;text-align:center}
+
+/* Barre d'appel */
+#callBar{position:sticky;top:53px;z-index:4;margin:0;border-radius:0;border-width:0 0 1px;background:#17382a;border-color:var(--accent)}
+.call-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:6px 0}
+.call-row p{flex:1 1 100%;margin:0;font-weight:600;overflow-wrap:anywhere}
+.call-controls{display:flex;align-items:center;gap:12px;margin-top:8px}
+#callTimer{font-variant-numeric:tabular-nums;font-size:18px}
+#remoteAudio{width:100%;height:36px;margin-top:8px}
+
+/* Listes */
+.rows{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
+.rows li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px;border:1px solid var(--border);border-radius:10px;overflow-wrap:anywhere}
+.rows li>.grow{flex:1 1 160px;min-width:0}
+.rows li button{padding:8px 10px;min-height:38px}
+.rows li small{display:block;color:var(--muted)}
+.rows:empty::after{content:"Rien à afficher.";color:var(--muted)}
+
+/* Messages */
+#threads li{cursor:pointer}
+#threads li.unread{border-color:var(--accent)}
+#threads button.grow{all:unset;flex:1 1 160px;min-width:0;cursor:pointer}
+#threads button.grow:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.preview{display:block;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.thread-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.thread-head strong{flex:1;overflow-wrap:anywhere}
+#messageList{display:flex;flex-direction:column;gap:8px;max-height:52dvh;overflow:auto;padding:4px 2px}
+#messageList:empty::after{content:"Aucun message dans cette conversation.";color:var(--muted)}
+.bubble{max-width:82%;padding:9px 12px;border-radius:16px;background:var(--raised);border:1px solid var(--border);align-self:flex-start}
+.bubble.out{align-self:flex-end;background:#1f5a40;border-color:#2f7a58}
+.bubble p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.bubble small{display:block;margin-top:4px;color:var(--muted);font-size:12px}
+#sms{display:flex;gap:8px;align-items:flex-end;margin-top:10px}
+#sms textarea{flex:1}
+#newThread{display:flex;gap:8px;align-items:flex-end}
+#newThread label{flex:1;margin:0}
+
+/* Onglets en bas, comme une application de téléphone */
+#nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);z-index:6;width:min(100%,520px);display:grid;grid-template-columns:repeat(5,1fr);background:var(--panel);border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
+#nav button{position:relative;background:none;border:0;border-radius:0;min-height:var(--nav-height);padding:8px 2px;color:var(--muted);font-size:13px;border-top:3px solid transparent}
+#nav .badge{position:absolute;top:6px;left:calc(50% + 18px)}
+#nav button[aria-pressed=true]{color:var(--accent);border-top-color:var(--accent);font-weight:650}
+.badge{display:inline-block;min-width:20px;padding:1px 6px;border-radius:10px;background:var(--danger);color:#fff;font-size:12px;font-weight:700;line-height:18px}
+
+/* Le bandeau de mise à jour reste au-dessus des onglets. */
+.warlike-update-notice{bottom:calc(var(--nav-height) + 14px + env(safe-area-inset-bottom))!important}
+
+@media (prefers-reduced-motion:no-preference){button{transition:background-color .12s,border-color .12s}}

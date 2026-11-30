@@ -1,0 +1,14 @@
+{
+  "name": "WarLike Telecom",
+  "short_name": "Telecom",
+  "description": "Téléphone Internet WarLike : appels et messages entre lignes WarLike.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#101a17",
+  "theme_color": "#101a17",
+  "icons": [
+    { "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}
