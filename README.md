@@ -4,7 +4,7 @@ Le téléphone Internet de WarLike : une application de type smartphone pour app
 
 ## Ce que fait l'application
 
-- **Clavier** : composition d'un numéro interne `WL-7xxxxxxxx`, appel audio WebRTC entre lignes WarLike.
+- **Clavier** : une ligne WarLike se compose avec ses neuf chiffres (`700000001`, le préfixe `WL-` est ajouté tout seul) ; favoris et contacts correspondants proposés sous le numéro ; appel audio WebRTC entre lignes WarLike.
 - **Barre d'appel** : un appel entrant ou en cours reste visible sur tous les onglets, avec durée, micro et qualité (route, RTT, gigue, pertes).
 - **Récents** : historique des appels, rappel et message en un geste, badge des appels manqués depuis la dernière consultation.
 - **Noms des contacts** : partout où un numéro connu apparaît (appel entrant, fils, récents), le nom du contact est affiché avec lui.

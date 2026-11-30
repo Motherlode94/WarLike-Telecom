@@ -41,6 +41,13 @@ function namesChanged() {
   namesSig = sig;
   callsSig = '';
   renderMessages();
+  renderSuggestions();
+  $('contactNumbers').replaceChildren(...knownContacts().filter(c => classify(c.number)?.kind === 'internal').map(c => {
+    const option = el('option');
+    option.value = c.number;
+    option.label = c.name;
+    return option;
+  }));
 }
 
 /* ---------- Session ---------- */
@@ -146,21 +153,51 @@ for (const b of $('nav').querySelectorAll('button')) b.onclick = () => showPage(
 
 /* ---------- Clavier ---------- */
 
-const press = key => () => { if ($('number').value.length < 24) $('number').value += key; };
+const press = key => () => {
+  if ($('number').value.length < 24) $('number').value += key;
+  renderSuggestions();
+};
 for (const key of '123456789*0#') $('pad').append(button(key, press(key)));
 $('plus').onclick = press('+');
-$('erase').onclick = () => { $('number').value = $('number').value.slice(0, -1); };
+$('erase').onclick = () => { $('number').value = $('number').value.slice(0, -1); renderSuggestions(); };
+$('number').addEventListener('input', renderSuggestions);
+
+/** Contacts connus sans doublon : synchronisés (hors bloqués) puis locaux. */
+function knownContacts() {
+  const seen = new Set(), list = [];
+  for (const c of [...sharedList.filter(c => !c.blocked), ...contacts]) {
+    if (seen.has(c.number)) continue;
+    seen.add(c.number);
+    list.push(c);
+  }
+  return list;
+}
+/** Sous le numéro : les favoris tant que le champ est vide, puis les contacts qui correspondent à la saisie. */
+function renderSuggestions() {
+  const typed = $('number').value.trim().toLocaleLowerCase(), digits = typed.replace(/[^0-9]/g, '');
+  const matches = knownContacts().filter(c => typed
+    ? c.name.toLocaleLowerCase().includes(typed) || (digits.length >= 2 && c.number.replace(/[^0-9]/g, '').includes(digits))
+    : c.favorite).slice(0, 4);
+  $('suggestions').hidden = !matches.length;
+  $('suggestions').replaceChildren(...matches.map(c => {
+    const li = el('li'), pick = button(null, () => { $('number').value = c.number; renderSuggestions(); $('call').focus(); }, 'grow');
+    pick.append(el('strong', (c.favorite ? '★ ' : '') + c.name), el('small', c.number));
+    li.append(pick);
+    return li;
+  }));
+}
 $('number').addEventListener('keydown', e => {
   if (e.key === 'Enter') { e.preventDefault(); $('call').click(); }
 });
 
 function describe(value) {
   const d = classify(value);
-  if (!d) return 'Destination invalide. Utilise WL-700000001 ou le format international +…';
+  if (!d) return 'Destination invalide. Compose les neuf chiffres d’une ligne WarLike (700000001) ou un numéro international +…';
   return d.kind === 'internal' ? 'Identifiant interne valide.' : 'Format public valide ; opérateur non configuré : aucun appel lancé.';
 }
 function compose(number) {
   $('number').value = number;
+  renderSuggestions();
   showPage('dial');
 }
 
@@ -642,6 +679,7 @@ setInterval(() => {
 resetHooks.push(() => {
   sharedGeneration++;
   sharedList = [];
+  namesChanged();
   $('sharedContactList').replaceChildren();
   $('sharedContactForm').reset();
   $('sharedSearch').value = '';
@@ -927,6 +965,7 @@ window.addEventListener('pagehide', () => {
 });
 
 renderMessages();
+renderSuggestions();
 refreshAccount().catch(err => {
   // Pas encore connecté (401) : l'écran de connexion suffit, inutile d'afficher une erreur.
   if (err.status !== 401) $('authStatus').textContent = err.message;
