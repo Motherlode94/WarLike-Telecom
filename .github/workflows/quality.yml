@@ -10,6 +10,16 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: node --check 'functions/api/[[path]].js'
-      - run: node --check app.js
+      - name: Validate JS syntax
+        run: |
+          node --check 'functions/api/[[path]].js'
+          node --check app.js
+          node --check sw.js
+          for f in lib/*.js; do node --check "$f"; done
       - run: npm test
+      - name: Install Chromium
+        run: |
+          npm install --no-save playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Test interactive workflows in browser
+        run: npm run test:browser
