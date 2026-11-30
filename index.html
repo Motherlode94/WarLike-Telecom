@@ -49,6 +49,7 @@
   <h2>Clavier</h2>
   <p id="lineSummary" class="muted">Aucune ligne connectée — connectez-vous pour appeler.</p>
   <label>Numéro ou identifiant WarLike<input id="number" type="tel" maxlength="24" placeholder="700000001" autocomplete="off" enterkeyhint="go"></label>
+  <p id="dialHint" class="muted" role="status"></p>
   <ul id="suggestions" class="rows" aria-label="Favoris et contacts correspondants"></ul>
   <div id="pad"></div>
   <div class="dial-actions">
@@ -76,6 +77,8 @@
       <datalist id="contactNumbers"></datalist>
       <button>Écrire</button>
     </form>
+    <label class="sr-only" for="threadSearch">Rechercher dans les messages</label>
+    <input id="threadSearch" type="search" maxlength="80" placeholder="Rechercher un nom, un numéro ou un mot">
     <ul id="threads" class="rows"></ul>
   </div>
   <div id="threadView" hidden>

@@ -8,7 +8,7 @@ Le téléphone Internet de WarLike : une application de type smartphone pour app
 - **Barre d'appel** : un appel entrant ou en cours reste visible sur tous les onglets, avec durée, micro et qualité (route, RTT, gigue, pertes).
 - **Récents** : historique des appels, rappel et message en un geste, badge des appels manqués depuis la dernière consultation.
 - **Noms des contacts** : partout où un numéro connu apparaît (appel entrant, fils, récents), le nom du contact est affiché avec lui.
-- **Messages** : fils de conversation par correspondant, compteur de non-lus, lecture marquée à l'ouverture du fil.
+- **Messages** : fils de conversation par correspondant, compteur de non-lus, lecture marquée à l'ouverture du fil, recherche par nom, numéro ou mot.
 - **Contacts** : contacts synchronisés WarLike (favoris, blocage), contacts de l'appareil, vérification d'un numéro interne.
 - **Ligne** : sonneries et vibration (mémorisées sur l'appareil), notifications navigateur / Web Push pour les appels et les nouveaux messages, test relais TURN, déconnexion.
 - Installable sur l'écran d'accueil (`manifest.webmanifest`).

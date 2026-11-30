@@ -45,6 +45,7 @@ summary{cursor:pointer;padding:8px 0;color:var(--accent)}
 .dial-actions{display:grid;grid-template-columns:1fr 1fr 2fr;gap:10px;max-width:320px;margin:0 auto 10px}
 .dial-actions button{min-height:54px;font-size:17px}
 #dialStatus{min-height:1.4em;text-align:center}
+#dialHint{min-height:1.4em;margin:6px 0 0;text-align:center}
 
 /* Barre d'appel */
 #callBar{position:sticky;top:53px;z-index:4;margin:0;border-radius:0;border-width:0 0 1px;background:#17382a;border-color:var(--accent)}
@@ -63,6 +64,7 @@ summary{cursor:pointer;padding:8px 0;color:var(--accent)}
 .rows:empty::after{content:"Rien à afficher.";color:var(--muted)}
 
 /* Messages */
+#threadSearch{margin-top:12px}
 #threads li{cursor:pointer}
 #threads li.unread{border-color:var(--accent)}
 #threads button.grow,#suggestions button.grow{all:unset;flex:1 1 160px;min-width:0;cursor:pointer}
