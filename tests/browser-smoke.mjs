@@ -142,6 +142,21 @@ try {
   await page.locator('#missedBadge').waitFor({state: 'visible'});
   assert.equal(await page.locator('#missedBadge').innerText(), '1');
 
+  // Micro refusé par le navigateur : une explication utile, pas le message brut, et rien ne reste ouvert.
+  await page.evaluate(() => {
+    const media = navigator.mediaDevices;
+    media.realGetUserMedia = media.getUserMedia.bind(media);
+    media.getUserMedia = () => Promise.reject(new DOMException('Permission denied', 'NotAllowedError'));
+  });
+  await page.locator('#nav [data-page=dial]').click();
+  await page.locator('#number').fill('700000002');
+  await page.locator('#call').click();
+  await page.locator('#dialStatus').getByText(/^Accès au micro refusé/).waitFor();
+  assert.equal(await page.locator('#callBar').isVisible(), false);
+  assert.equal(posted('invite').length, 0);
+  await page.evaluate(() => { navigator.mediaDevices.getUserMedia = navigator.mediaDevices.realGetUserMedia; });
+  await page.locator('#nav [data-page=messages]').click();
+
   // Appel sortant depuis le fil : une réponse de veille déjà en vol ne raccroche pas l'appel.
   api.inviteDelay = 3200;
   await page.locator('#threadCall').click();
@@ -154,6 +169,16 @@ try {
   await page.waitForTimeout(3000);
   assert.equal(await page.locator('#callBar').isVisible(), true);
   assert.equal(await page.locator('#mute').isDisabled(), false);
+
+  // Réglages audio : les micros sont listés une fois l'accès accordé ; en changer en cours d'appel ne coupe rien.
+  await page.locator('#nav [data-page=line]').click();
+  await page.waitForFunction(() => document.querySelector('#micDevice').options.length > 1);
+  const secondMic = await page.locator('#micDevice option').nth(1).getAttribute('value');
+  await page.locator('#micDevice').selectOption(secondMic);
+  await page.waitForFunction(id => localStorage.getItem('warlike.telecom.mic') === id, secondMic);
+  await page.waitForTimeout(800);
+  assert.equal(await page.locator('#audioStatus').innerText(), '');
+  assert.equal(await page.locator('#mute').isDisabled(), false, 'the call survives a microphone change');
 
   // Deux échecs réseau passagers : l'appel reste en place.
   api.callsDown = 2;

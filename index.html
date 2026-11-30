@@ -151,6 +151,11 @@
   <button id="enableNotices" type="button" aria-pressed="false">Activer les notifications navigateur</button>
   <p id="noticeStatus" role="status"></p>
 
+  <h3>Audio</h3>
+  <label>Microphone <select id="micDevice"><option value="">Par défaut</option></select></label>
+  <label id="speakerRow" hidden>Haut-parleur <select id="speakerDevice"><option value="">Par défaut</option></select></label>
+  <p id="audioStatus" class="muted" role="status"></p>
+
   <h3>Réseau</h3>
   <p id="networkMode" role="status">Réseau non testé</p>
   <label class="check"><input type="checkbox" id="relayOnly"> Test relais TURN obligatoire (prochain appel)</label>
@@ -168,6 +173,6 @@
   <button type="button" data-page="line" aria-pressed="false">Ligne</button>
 </nav>
 </div>
-<script type="module" src="/app.js?v=4"></script>
+<script type="module" src="/app.js?v=5"></script>
 </body>
 </html>

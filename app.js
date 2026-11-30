@@ -1,6 +1,6 @@
 import {formatStats} from './lib/rtc-stats.js';
 import {classify} from './lib/dial.js';
-import {callStateLabel, connectionLabel, formatDuration, callsSignature} from './lib/labels.js';
+import {callStateLabel, connectionLabel, formatDuration, callsSignature, mediaErrorMessage} from './lib/labels.js';
 import {groupThreads, messagesSignature, searchThreads} from './lib/messages.js';
 
 const $ = id => document.getElementById(id);
@@ -238,7 +238,7 @@ async function peer() {
   $('networkMode').textContent = config.mode === 'turn' ? 'TURN disponible' : 'STUN uniquement';
   if ($('relayOnly').checked && config.mode !== 'turn') throw Error('TURN non configuré');
   if (!navigator.mediaDevices?.getUserMedia) throw Error('Microphone indisponible dans ce navigateur');
-  const s = await navigator.mediaDevices.getUserMedia({audio: true});
+  const s = await openMicrophone();
   if (e !== epoch) { s.getTracks().forEach(t => t.stop()); throw Error('Appel annulé'); }
   stream = s;
   const c = new RTCPeerConnection({iceServers: config.iceServers, iceTransportPolicy: $('relayOnly').checked ? 'relay' : 'all'});
@@ -247,6 +247,7 @@ async function peer() {
   c.ontrack = ev => {
     if (pc !== c) return;
     $('remoteAudio').srcObject = ev.streams[0] || new MediaStream([ev.track]);
+    applySpeaker();
     $('remoteAudio').play().catch(() => say('Utilise le lecteur audio pour écouter.'));
   };
   c.onconnectionstatechange = () => {
@@ -966,6 +967,80 @@ resetHooks.push(() => {
   $('enableNotices').textContent = 'Activer les notifications navigateur';
   $('noticeStatus').textContent = '';
 });
+
+/* ---------- Périphériques audio ---------- */
+
+// Choix du micro et du haut-parleur, mémorisés sur l'appareil.
+const audioPref = {
+  get(key) { try { return localStorage.getItem('warlike.telecom.' + key) || ''; } catch { return ''; } },
+  set(key, value) { try { localStorage.setItem('warlike.telecom.' + key, value); } catch {} },
+};
+
+/** Ouvre le micro choisi ; s'il a été débranché depuis, retombe sur le micro par défaut. */
+async function openMicrophone() {
+  const chosen = audioPref.get('mic');
+  try {
+    const opened = await navigator.mediaDevices.getUserMedia({audio: chosen ? {deviceId: {exact: chosen}} : true});
+    void listAudioDevices();   // les noms des périphériques ne sont lisibles qu'une fois le micro autorisé
+    return opened;
+  } catch (err) {
+    if (chosen && ['OverconstrainedError', 'NotFoundError'].includes(err.name)) {
+      audioPref.set('mic', '');
+      $('audioStatus').textContent = 'Le micro choisi n’est plus disponible : retour au micro par défaut.';
+      return openMicrophone();
+    }
+    throw Error(mediaErrorMessage(err));
+  }
+}
+
+function applySpeaker() {
+  const audio = $('remoteAudio');
+  if (typeof audio.setSinkId !== 'function') return;
+  audio.setSinkId(audioPref.get('speaker')).catch(() => {
+    audioPref.set('speaker', '');
+    $('audioStatus').textContent = 'Le haut-parleur choisi n’est plus disponible : retour à la sortie par défaut.';
+  });
+}
+
+async function listAudioDevices() {
+  if (!navigator.mediaDevices?.enumerateDevices) return;
+  try {
+    const devices = await navigator.mediaDevices.enumerateDevices();
+    for (const [kind, id, pref, fallback] of [['audioinput', 'micDevice', 'mic', 'Micro '], ['audiooutput', 'speakerDevice', 'speaker', 'Sortie ']]) {
+      const select = $(id), found = devices.filter(d => d.kind === kind && d.deviceId && d.deviceId !== 'default');
+      select.replaceChildren(new Option('Par défaut', ''), ...found.map((d, i) => new Option(d.label || fallback + (i + 1), d.deviceId)));
+      select.value = found.some(d => d.deviceId === audioPref.get(pref)) ? audioPref.get(pref) : '';
+    }
+    $('speakerRow').hidden = typeof $('remoteAudio').setSinkId !== 'function' || $('speakerDevice').options.length < 2;
+  } catch {}
+}
+
+$('micDevice').onchange = async () => {
+  audioPref.set('mic', $('micDevice').value);
+  $('audioStatus').textContent = '';
+  // Pendant un appel, le nouveau micro remplace l'ancien sans couper la communication.
+  const c = pc, old = stream?.getAudioTracks()[0];
+  if (!c || !old) return;
+  try {
+    const next = (await openMicrophone()).getAudioTracks()[0];
+    if (pc !== c || !stream) { next.stop(); return; }
+    next.enabled = old.enabled;
+    await c.getSenders().find(sender => sender.track === old)?.replaceTrack(next);
+    stream.removeTrack(old);
+    stream.addTrack(next);
+    old.stop();
+  } catch (err) {
+    $('audioStatus').textContent = err.message;
+  }
+};
+$('speakerDevice').onchange = () => {
+  audioPref.set('speaker', $('speakerDevice').value);
+  $('audioStatus').textContent = '';
+  applySpeaker();
+};
+navigator.mediaDevices?.addEventListener?.('devicechange', listAudioDevices);
+pageHooks.line = () => { void listAudioDevices(); };
+void listAudioDevices();
 
 /* ---------- Hors ligne ---------- */
 

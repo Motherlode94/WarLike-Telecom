@@ -26,3 +26,14 @@ test('call signature changes only with ids or states', () => {
   assert.notEqual(callsSignature(calls), callsSignature([{...calls[0], state: 'accepted'}, calls[1]]));
   assert.equal(callsSignature([]), '');
 });
+
+test('media errors are explained instead of showing the raw browser message', async () => {
+  const {mediaErrorMessage} = await import('../lib/labels.js');
+  assert.match(mediaErrorMessage({name: 'NotAllowedError', message: 'Permission denied'}), /^Accès au micro refusé/);
+  assert.match(mediaErrorMessage({name: 'NotFoundError'}), /^Aucun micro détecté/);
+  assert.match(mediaErrorMessage({name: 'NotReadableError'}), /autre logiciel/);
+  assert.match(mediaErrorMessage({name: 'NotAllowedError'}, 'caméra'), /^Accès à la caméra refusé/);
+  assert.match(mediaErrorMessage({name: 'NotFoundError'}, 'caméra'), /^Aucune caméra détectée/);
+  assert.equal(mediaErrorMessage({name: 'Weird', message: 'détail'}), 'détail');
+  assert.equal(mediaErrorMessage(null), 'Accès au micro impossible.');
+});
