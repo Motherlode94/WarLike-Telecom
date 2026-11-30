@@ -28,7 +28,7 @@ Le téléphone Internet de WarLike : une application de type smartphone pour app
 | `lib/dial.js` | Validation des numéros internes et publics |
 | `lib/labels.js`, `lib/messages.js`, `lib/rtc-stats.js` | Libellés, fils de conversation, mesures WebRTC (sans DOM, testés) |
 | `functions/api/[[path]].js` | Proxy Cloudflare Pages vers le service `NETWORKS` (liaison de service) |
-| `sw.js` | Notifications |
+| `sw.js` | Notifications et coque hors ligne (réseau d'abord, cache en secours ; l'API n'est jamais mise en cache) |
 
 La veille des appels interroge Networks toutes les 2,5 s. Une erreur réseau passagère ne raccroche pas : l'appel n'est abandonné qu'après quatre échecs consécutifs, et une session expirée ramène à l'écran de connexion.
 

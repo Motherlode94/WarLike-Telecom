@@ -17,6 +17,7 @@ a{color:var(--accent)}
 header{position:sticky;top:0;z-index:5;padding:14px 18px;padding-top:max(14px,env(safe-area-inset-top));background:var(--bg);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:12px}
 header strong{letter-spacing:.08em}
 #identity{color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#offlineBanner{margin:0;padding:8px 18px;background:#5a3a1f;border-bottom:1px solid #e6b85c;color:#ffe9c2;font-size:14px}
 main{flex:1;padding:14px 14px calc(var(--nav-height) + 24px + env(safe-area-inset-bottom))}
 section{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:18px;margin:0 0 14px}
 h1,h2{margin:0 0 12px;font-size:20px}

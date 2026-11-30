@@ -956,6 +956,27 @@ resetHooks.push(() => {
   $('noticeStatus').textContent = '';
 });
 
+/* ---------- Hors ligne ---------- */
+
+// La coque de l'application (pages, styles, scripts) est gardée en secours par sw.js :
+// installée sur l'écran d'accueil, elle s'ouvre même sans réseau. Appels et messages, eux, en ont besoin.
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(() => {});
+
+let wasOffline = false;
+function updateConnectivity() {
+  const offline = navigator.onLine === false;
+  $('offlineBanner').hidden = !offline;
+  if (wasOffline && !offline) {
+    // Retour du réseau : on reprend tout de suite, sans attendre la prochaine veille.
+    if (online) { void poll(); void loadMessages(); }
+    else refreshAccount().then(ok => { if (ok) $('authStatus').textContent = ''; }).catch(() => {});
+  }
+  wasOffline = offline;
+}
+window.addEventListener('online', updateConnectivity);
+window.addEventListener('offline', updateConnectivity);
+updateConnectivity();
+
 /* ---------- Démarrage ---------- */
 
 // Les minuteries restent en place : une page restaurée depuis le cache du navigateur doit reprendre sa veille.
@@ -968,5 +989,5 @@ renderMessages();
 renderSuggestions();
 refreshAccount().catch(err => {
   // Pas encore connecté (401) : l'écran de connexion suffit, inutile d'afficher une erreur.
-  if (err.status !== 401) $('authStatus').textContent = err.message;
+  if (err.status !== 401) $('authStatus').textContent = navigator.onLine === false ? 'Hors ligne : connexion impossible pour le moment.' : err.message;
 });
