@@ -65,7 +65,10 @@ summary{cursor:pointer;padding:8px 0;color:var(--accent)}
 /* Messages */
 #threads li{cursor:pointer}
 #threads li.unread{border-color:var(--accent)}
-#threads button.grow{all:unset;flex:1 1 160px;min-width:0;cursor:pointer}
+#threads button.grow,#suggestions button.grow{all:unset;flex:1 1 160px;min-width:0;cursor:pointer}
+#suggestions{max-width:320px;margin:10px auto}
+#suggestions li{padding:6px 10px}
+#suggestions button.grow:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 #threads button.grow:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 .preview{display:block;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .thread-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}

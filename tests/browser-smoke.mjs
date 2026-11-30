@@ -89,6 +89,16 @@ try {
   assert.equal(await page.locator('#identity').innerText(), 'Alice');
   assert.match(await page.locator('#lineSummary').innerText(), /WL-700000001/);
 
+  // Clavier : les favoris sont proposés, et une ligne WarLike se compose avec les seuls chiffres du pavé.
+  await page.locator('#suggestions li').filter({hasText: '★ Bob'}).waitFor();
+  for (const key of '70000') await page.locator('#pad button').filter({hasText: key}).click();
+  assert.equal(await page.locator('#number').inputValue(), '70000');
+  assert.equal(await page.locator('#suggestions li').count(), 1, 'contacts matching the typed digits are suggested');
+  await page.locator('#suggestions button').click();
+  assert.equal(await page.locator('#number').inputValue(), bob);
+  await page.locator('#number').fill('');
+  await page.locator('#suggestions li').filter({hasText: '★ Bob'}).waitFor();
+
   // Le compteur de non-lus apparaît sans ouvrir l'onglet Messages.
   await page.locator('#unreadBadge').waitFor({state: 'visible'});
   assert.equal(await page.locator('#unreadBadge').innerText(), '1');
@@ -125,9 +135,11 @@ try {
   api.inviteDelay = 3200;
   await page.locator('#threadCall').click();
   assert.equal(await page.locator('#number').inputValue(), bob);
+  await page.locator('#number').fill('700 000 002');   // chiffres seuls, comme au pavé
   await page.locator('#number').press('Enter');
   await page.locator('#dialStatus').getByText('Invitation envoyée').waitFor({timeout: 20000});
   await page.locator('#callBar').getByText('Appel sortant · Bob (' + bob + ') — sonnerie').waitFor();
+  assert.equal(posted('invite').at(-1).body.number, bob);
   await page.waitForTimeout(3000);
   assert.equal(await page.locator('#callBar').isVisible(), true);
   assert.equal(await page.locator('#mute').isDisabled(), false);

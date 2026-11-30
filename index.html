@@ -7,7 +7,7 @@
 <title>WarLike Telecom</title>
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/style.css?v=2">
+<link rel="stylesheet" href="/style.css?v=3">
 <link rel="stylesheet" href="./warlike-update-status.css">
 </head>
 <body>
@@ -48,7 +48,8 @@
 <section id="dial">
   <h2>Clavier</h2>
   <p id="lineSummary" class="muted">Aucune ligne connectée — connectez-vous pour appeler.</p>
-  <label>Numéro ou identifiant WarLike<input id="number" type="tel" maxlength="24" placeholder="WL-700000001 ou +33…" autocomplete="off" enterkeyhint="go"></label>
+  <label>Numéro ou identifiant WarLike<input id="number" type="tel" maxlength="24" placeholder="700000001" autocomplete="off" enterkeyhint="go"></label>
+  <ul id="suggestions" class="rows" aria-label="Favoris et contacts correspondants"></ul>
   <div id="pad"></div>
   <div class="dial-actions">
     <button id="plus" type="button" aria-label="Plus">+</button>
@@ -56,7 +57,7 @@
     <button id="call" type="button" class="primary" disabled>Appeler</button>
   </div>
   <p id="dialStatus" role="status"></p>
-  <p class="muted">Appels audio entre lignes WarLike. Les permissions de communication sont définies par votre administrateur : un appel refusé ne signifie pas nécessairement que le numéro est incorrect.</p>
+  <p class="muted">Composez les neuf chiffres d’une ligne WarLike (le préfixe WL- est ajouté tout seul). Appels audio entre lignes WarLike. Les permissions de communication sont définies par votre administrateur : un appel refusé ne signifie pas nécessairement que le numéro est incorrect.</p>
 </section>
 
 <section id="recents" hidden>
@@ -71,7 +72,8 @@
   <p id="messageCount" class="muted"></p>
   <div id="threadList">
     <form id="newThread">
-      <label>Nouveau message à<input name="to" required maxlength="24" placeholder="WL-700000001" autocomplete="off"></label>
+      <label>Nouveau message à<input name="to" required maxlength="24" placeholder="700000001 ou nom d’un contact" autocomplete="off" list="contactNumbers"></label>
+      <datalist id="contactNumbers"></datalist>
       <button>Écrire</button>
     </form>
     <ul id="threads" class="rows"></ul>
@@ -162,6 +164,6 @@
   <button type="button" data-page="line" aria-pressed="false">Ligne</button>
 </nav>
 </div>
-<script type="module" src="/app.js?v=3"></script>
+<script type="module" src="/app.js?v=4"></script>
 </body>
 </html>
