@@ -1,7 +1,7 @@
 import {formatStats} from './lib/rtc-stats.js';
 import {classify} from './lib/dial.js';
 import {callStateLabel, connectionLabel, formatDuration, callsSignature} from './lib/labels.js';
-import {groupThreads, messagesSignature} from './lib/messages.js';
+import {groupThreads, messagesSignature, searchThreads} from './lib/messages.js';
 
 const $ = id => document.getElementById(id);
 const el = (tag, text, className) => {
@@ -174,6 +174,11 @@ function knownContacts() {
 }
 /** Sous le numéro : les favoris tant que le champ est vide, puis les contacts qui correspondent à la saisie. */
 function renderSuggestions() {
+  // Ce que le téléphone a compris de la saisie, avant même d'appuyer sur Appeler.
+  const destination = classify($('number').value);
+  $('dialHint').textContent = !destination ? ''
+    : destination.kind === 'internal' ? 'Ligne WarLike ' + who(destination.number)
+    : 'Numéro public ' + destination.number + ' — aucun opérateur configuré, appel impossible.';
   const typed = $('number').value.trim().toLocaleLowerCase(), digits = typed.replace(/[^0-9]/g, '');
   const matches = knownContacts().filter(c => typed
     ? c.name.toLocaleLowerCase().includes(typed) || (digits.length >= 2 && c.number.replace(/[^0-9]/g, '').includes(digits))
@@ -453,14 +458,18 @@ function renderMessages() {
   $('threadList').hidden = !!openThread;
   $('threadView').hidden = !openThread;
   if (!openThread) {
-    $('threads').replaceChildren(...threads.map(t => {
-      const last = t.messages.at(-1), li = el('li', null, t.unread ? 'unread' : '');
+    const found = searchThreads(threads, $('threadSearch').value, nameOf);
+    $('threadSearch').hidden = !threads.length;
+    $('threads').replaceChildren(...found.map(({thread: t, hit}) => {
+      // En recherche, l'aperçu montre le message trouvé plutôt que le dernier message du fil.
+      const shown = hit || t.messages.at(-1), li = el('li', null, t.unread ? 'unread' : '');
       const open = button(null, () => openConversation(t.peer), 'grow');
-      open.append(el('strong', who(t.peer)), el('span', (last.incoming ? '' : 'Vous : ') + String(last.body).replace(/\s+/g, ' ').slice(0, 80), 'preview'));
-      li.append(open, el('small', when(last.at)));
+      open.append(el('strong', who(t.peer)), el('span', (shown.incoming ? '' : 'Vous : ') + String(shown.body).replace(/\s+/g, ' ').slice(0, 80), 'preview'));
+      li.append(open, el('small', when(shown.at)));
       if (t.unread) li.append(el('span', String(t.unread), 'badge'));
       return li;
     }));
+    if (threads.length && !found.length) $('threads').append(el('li', 'Aucun message ne correspond à cette recherche.'));
     return;
   }
   const thread = threads.find(t => t.peer === openThread);
@@ -530,6 +539,7 @@ $('newThread').onsubmit = e => {
   e.currentTarget.reset();
   openConversation(d.number);
 };
+$('threadSearch').addEventListener('input', renderMessages);
 $('threadBack').onclick = () => { openThread = null; $('smsStatus').textContent = ''; renderMessages(); };
 $('threadCall').onclick = () => { if (openThread) compose(openThread); };
 
@@ -571,6 +581,7 @@ resetHooks.push(() => {
   readSent.clear();
   $('sms').reset();
   $('newThread').reset();
+  $('threadSearch').value = '';
   $('smsStatus').textContent = '';
   renderMessages();
 });

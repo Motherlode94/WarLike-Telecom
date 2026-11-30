@@ -94,8 +94,12 @@ try {
   for (const key of '70000') await page.locator('#pad button').filter({hasText: key}).click();
   assert.equal(await page.locator('#number').inputValue(), '70000');
   assert.equal(await page.locator('#suggestions li').count(), 1, 'contacts matching the typed digits are suggested');
+  assert.equal(await page.locator('#dialHint').innerText(), '', 'an incomplete number is not announced as a destination');
   await page.locator('#suggestions button').click();
   assert.equal(await page.locator('#number').inputValue(), bob);
+  assert.equal(await page.locator('#dialHint').innerText(), 'Ligne WarLike Bob (' + bob + ')');
+  await page.locator('#number').fill('+33 1 23 45 67 89');
+  assert.match(await page.locator('#dialHint').innerText(), /^Numéro public \+33123456789 — aucun opérateur/);
   await page.locator('#number').fill('');
   await page.locator('#suggestions li').filter({hasText: '★ Bob'}).waitFor();
 
@@ -105,6 +109,13 @@ try {
 
   // Fil de conversation : ouverture, lecture automatique, envoi.
   await page.locator('#nav [data-page=messages]').click();
+  // Recherche dans les messages : par mot, par nom de contact, puis sans résultat.
+  await page.locator('#threadSearch').fill('bonjour');
+  assert.match(await page.locator('#threads li .preview').innerText(), /^Vous : Bonjour Bob$/);
+  await page.locator('#threadSearch').fill('introuvable');
+  await page.locator('#threads').getByText('Aucun message ne correspond à cette recherche.').waitFor();
+  await page.locator('#threadSearch').fill('0002');
+  assert.match(await page.locator('#threads li .preview').innerText(), /Salut, tu es là/);
   await page.locator('#threads li').filter({hasText: bob}).locator('button').click();
   assert.deepEqual(await page.locator('#messageList .bubble p').allInnerTexts(), ['Bonjour Bob', 'Salut, tu es là ?']);
   await page.locator('#unreadBadge').waitFor({state: 'hidden'});
