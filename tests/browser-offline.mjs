@@ -1,6 +1,7 @@
 // L'application installée doit s'ouvrir sans réseau : on coupe réellement le serveur, puis on recharge.
 // Lancement : node tests/browser-offline.mjs  (PW_CHANNEL=chrome pour utiliser un Chrome déjà installé)
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
 import {extname, join, normalize} from 'node:path';
@@ -9,11 +10,14 @@ import {chromium} from 'playwright';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const types = {'.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json'};
+const policy = readFileSync(new URL('../_headers', import.meta.url), 'utf8').match(/Content-Security-Policy: (.+)/)[1];
 const server = createServer(async (req, res) => {
   const path = normalize(new URL(req.url, 'http://x').pathname).replace(/^(\.\.[/\\])+/, '');
   try {
     const body = await readFile(join(root, path === '/' ? 'index.html' : path));
-    res.writeHead(200, {'content-type': types[extname(path)] || 'text/html'}).end(body);
+    // Pages are served with the security policy of _headers, as on the real site: a violation breaks this test.
+    const type = types[extname(path)] || 'text/html';
+    res.writeHead(200, type === 'text/html' ? {'content-type': type, 'content-security-policy': policy} : {'content-type': type}).end(body);
   } catch {
     res.writeHead(404).end();
   }

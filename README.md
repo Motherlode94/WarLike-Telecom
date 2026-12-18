@@ -40,3 +40,7 @@ npm run test:browser           # parcours complet dans Chromium, API simulée (n
 ```
 
 Hébergement : Cloudflare Pages, avec la liaison de service `NETWORKS`.
+
+## Version et politique de sécurité
+
+Version 0.1.0 (`package.json`). Le site est servi avec la politique de `_headers` : scripts et styles de ce site uniquement, et l'application ne parle qu'à sa propre API. Les essais navigateur (`npm run test:browser`) servent maintenant les pages sous cette politique, et `npm test` lance `tests/policy.test.mjs`.
