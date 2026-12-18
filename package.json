@@ -1,6 +1,8 @@
 {
   "name": "warlike-telecom",
+  "version": "0.1.0",
   "private": true,
+  "description": "Le téléphone Internet de WarLike",
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.mjs",
